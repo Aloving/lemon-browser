@@ -5,6 +5,7 @@
 
 # Runtime browser profile, cookies, and local config
 /profile/
+/profile-gemini/
 lemon-browser.json
 *.log
 

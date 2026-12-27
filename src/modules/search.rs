@@ -26,8 +26,7 @@ fn looks_like_url(input: &str) -> bool {
     }
     if input.starts_with("http://")
         || input.starts_with("https://")
-        || input.starts_with("about:")
-        || input.starts_with("file://")
+        || input.starts_with("about:blank")
     {
         return true;
     }
@@ -70,10 +69,27 @@ impl BrowserModule for SearchModule {
             "lemon://proxy" | "lemon://settings" => {
                 return Some(crate::config::LEMON_SETTINGS_URL.to_string());
             }
+            "lemon://gemini" | "gm" | "gemini" => {
+                return Some(crate::config::GEMINI_HOME_URL.to_string());
+            }
             _ => {}
         }
 
-        // Quick command prefixes (easy to extend with `ai ` or `board ` in future modules!)
+        // Quick command prefixes
+        if let Some(rest) = trimmed
+            .strip_prefix("gm ")
+            .or_else(|| trimmed.strip_prefix("gemini "))
+        {
+            let q = rest.trim();
+            if q.is_empty() {
+                return Some(crate::config::GEMINI_HOME_URL.to_string());
+            }
+            return Some(format!(
+                "{}#lemon_prompt={}",
+                crate::config::GEMINI_HOME_URL,
+                encode_query(q)
+            ));
+        }
         if let Some(rest) = trimmed.strip_prefix("yt ") {
             return Some(format!(
                 "https://www.youtube.com/results?search_query={}",
@@ -106,17 +122,21 @@ impl BrowserModule for SearchModule {
         }
 
         if looks_like_url(trimmed) {
-            if trimmed.starts_with("http://")
+            let resolved = if trimmed.starts_with("http://")
                 || trimmed.starts_with("https://")
-                || trimmed.starts_with("about:")
-                || trimmed.starts_with("file://")
+                || trimmed.starts_with("about:blank")
             {
-                return Some(trimmed.to_string());
-            }
-            if trimmed.starts_with("localhost") || trimmed.starts_with("127.0.0.1") {
-                return Some(format!("http://{}", trimmed));
-            }
-            return Some(format!("https://{}", trimmed));
+                trimmed.to_string()
+            } else if trimmed.starts_with("localhost") || trimmed.starts_with("127.0.0.1") {
+                format!("http://{}", trimmed)
+            } else {
+                format!("https://{}", trimmed)
+            };
+            return Some(if config.strip_tracking_params {
+                crate::config::strip_tracking_query_params(&resolved)
+            } else {
+                resolved
+            });
         }
 
         let encoded = encode_query(trimmed);

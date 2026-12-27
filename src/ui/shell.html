@@ -5,16 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <style id="theme-vars">
 :root {
-  --bg: #131311;
-  --surface: #1d1d19;
-  --surface-hover: #292922;
-  --border: #323228;
-  --text: #f3f3ea;
-  --muted: #9b9b88;
-  --accent: #f5d547;
-  --accent-text: #161610;
-  --ok: #7ce38b;
-  --warn: #f5b947;
+  --bg: #f6f7f9;
+  --bg-elevated: #eef0f4;
+  --tab-bar: #eceef2;
+  --surface: #ffffff;
+  --surface-soft: #f2f4f7;
+  --surface-hover: #fbfcfd;
+  --border: rgba(20, 24, 34, 0.11);
+  --border-bottom: rgba(20, 24, 34, 0.21);
+  --border-hover: rgba(20, 24, 34, 0.24);
+  --inset-highlight: rgba(255, 255, 255, 0.96);
+  --text: #17191f;
+  --text-secondary: #434854;
+  --muted: #767d8c;
+  --accent: #ca8a04;
+  --accent-text: #ffffff;
+  --ok: #15803d;
+  --warn: #b45309;
+  --select-bg: #ffffff;
+  --select-fg: #17191f;
 }
 </style>
 <style>
@@ -50,7 +59,7 @@ html, body {
   gap: 4px;
   height: 32px;
   padding: 4px 8px 0;
-  background: color-mix(in srgb, var(--bg) 88%, #000);
+  background: var(--tab-bar, var(--bg-elevated));
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
@@ -103,6 +112,37 @@ html, body {
   min-width: auto;
   max-width: 115px;
   padding: 0 10px;
+}
+
+.tab.gemini-tab {
+  min-width: auto;
+  max-width: 116px;
+  padding: 0 9px;
+  gap: 5px;
+  border-color: color-mix(in srgb, #6366f1 18%, transparent);
+}
+
+.tab.gemini-tab.active {
+  border-color: color-mix(in srgb, #6366f1 42%, var(--border));
+}
+
+.gemini-star {
+  color: #6366f1;
+  font-size: 11.5px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.gemini-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--warn);
+  flex-shrink: 0;
+}
+
+.gemini-dot.on {
+  background: var(--ok);
 }
 
 .tab-title {
@@ -288,6 +328,18 @@ html, body {
   color: var(--accent);
 }
 
+.site-route-btn.gemini-on {
+  border-color: color-mix(in srgb, #6366f1 48%, transparent);
+  background: color-mix(in srgb, #6366f1 12%, var(--bg));
+  color: #6366f1;
+}
+
+.site-route-btn.gemini-off {
+  border-color: color-mix(in srgb, var(--warn) 55%, transparent);
+  background: color-mix(in srgb, var(--warn) 12%, var(--bg));
+  color: var(--warn);
+}
+
 .omnibox {
   flex: 1;
   min-width: 0;
@@ -318,6 +370,23 @@ html, body {
 
 .star-btn:hover { color: var(--accent); background: var(--surface-hover); }
 .star-btn.pinned { color: var(--accent); }
+
+.http-warn-badge {
+  display: none;
+  align-items: center;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  color: var(--warn);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.http-warn-badge.show { display: inline-flex; }
 
 .pill-group {
   display: flex;
@@ -405,8 +474,8 @@ html, body {
 .proxy-wrap.direct .proxy-select { color: #fb7185; }
 
 .proxy-select option {
-  background: #1b1b18;
-  color: #f3f3ea;
+  background: var(--select-bg, var(--surface));
+  color: var(--select-fg, var(--text));
 }
 
 .proxy-cfg-btn {
@@ -455,7 +524,7 @@ html, body {
   gap: 6px;
   height: 38px;
   padding: 0 10px;
-  background: color-mix(in srgb, var(--surface) 88%, #0a0c10);
+  background: var(--bg-elevated, var(--surface));
   border-top: 1px solid var(--border);
   overflow-x: auto;
   overflow-y: hidden;
@@ -483,8 +552,10 @@ html, body {
   height: 26px;
   padding: 0 8px;
   border-radius: 7px;
-  background: color-mix(in srgb, var(--bg) 55%, var(--surface));
+  background: var(--surface);
   border: 1px solid var(--border);
+  border-bottom-color: var(--border-bottom, var(--border));
+  box-shadow: inset 0 1px 0 var(--inset-highlight, transparent), 0 1px 0 rgba(20, 24, 34, 0.06);
   color: var(--text);
   font-size: 11px;
   font-weight: 500;
@@ -540,6 +611,76 @@ html, body {
 }
 
 .dock-add:hover { color: var(--accent); border-color: var(--accent); }
+
+.dock-spacer { flex: 1; min-width: 8px; }
+
+.dock-sys-tray {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.dock-sys-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  min-width: 24px;
+  padding: 0 5px;
+  gap: 4px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 65%, var(--surface));
+  color: var(--text);
+  font-size: 10.5px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.dock-sys-btn:hover { border-color: var(--accent); background: var(--surface-hover); }
+
+.dock-sys-btn.running {
+  border-color: color-mix(in srgb, var(--ok) 60%, var(--border));
+  background: color-mix(in srgb, var(--ok) 13%, var(--bg));
+}
+
+.dock-sys-btn img {
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  object-fit: contain;
+  display: block;
+}
+
+.dock-sys-btn .sdot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.dock-sys-btn.running .sdot { background: var(--ok); }
+
+.dock-macro-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border));
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dock-macro-btn:hover { background: color-mix(in srgb, var(--accent) 24%, var(--surface)); }
 </style>
 </head>
 <body>
@@ -576,6 +717,7 @@ html, body {
       <button class="site-route-btn station" id="btn-site-route" title="Нажмите, чтобы переключить прокси для текущего домена">
         🍋 Станция
       </button>
+      <span class="http-warn-badge" id="http-warn-badge" title="Незашифрованное HTTP-соединение">⚠ HTTP</span>
       <input
         id="omnibox"
         class="omnibox"
@@ -583,9 +725,10 @@ html, body {
         list="omnibox-suggestions"
         spellcheck="false"
         autocomplete="off"
-        placeholder="Введите любой сайт или запрос (yt ..., g ..., ya ..., ddg ...) — Ctrl+L"
+        placeholder="Введите сайт или запрос (gm ..., yt ..., g ..., ya ...) — Ctrl+L · Alt+G Gemini"
       />
       <datalist id="omnibox-suggestions"></datalist>
+      <button class="star-btn" id="btn-open-external" title="Открыть текущую страницу в системном браузере" style="display:none">↗</button>
       <button class="star-btn" id="btn-pin-page" title="Закрепить страницу в Быстрых ссылках">★</button>
     </div>
 
@@ -611,10 +754,21 @@ html, body {
     window.ipc.postMessage(JSON.stringify({ type, ...payload }));
   };
 
+  function esc(val) {
+    return String(val ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   const tabsScroll = document.getElementById('tabs-scroll');
   const omnibox = document.getElementById('omnibox');
   const suggestions = document.getElementById('omnibox-suggestions');
   const siteRouteBtn = document.getElementById('btn-site-route');
+  const httpWarnBadge = document.getElementById('http-warn-badge');
+  const openExternalBtn = document.getElementById('btn-open-external');
   const proxyWrap = document.getElementById('proxy-wrap');
   const proxySelect = document.getElementById('proxy-select');
   const modulePills = document.getElementById('module-pills');
@@ -627,6 +781,7 @@ html, body {
 
   let shellState = {
     proxy_mode: 'smart',
+    gemini_proxy: '127.0.0.1:20808',
     dock_pinned: true,
     dock_apps: [],
     quick_links: [],
@@ -635,8 +790,25 @@ html, body {
     active_tab_id: 0,
     active_url: '',
     active_proxied: false,
-    proxy_health: { socks5_online: false, http_online: false },
+    active_pinned: false,
+    active_isolated_proxy: null,
+    proxy_health: { socks5_online: false, http_online: false, gemini_online: false },
+    system_apps: [],
+    launch_macros: [],
+    system_status: { happ: {}, apps: [], proxy_20808_online: false },
   };
+
+  function isGeminiOnline() {
+    const h = shellState.proxy_health || {};
+    const sys = shellState.system_status || {};
+    return !!(h.gemini_online || sys.proxy_20808_online);
+  }
+
+  function geminiPortTag(addr) {
+    const raw = (addr || shellState.gemini_proxy || '127.0.0.1:20808').trim();
+    const port = raw.split(':').pop() || '20808';
+    return ':' + port.replace(/[^0-9]/g, '');
+  }
 
   function displayUrl(url) {
     if (!url) return '';
@@ -648,12 +820,36 @@ html, body {
     return !url || url.startsWith('http://lemon.localhost/') || url.startsWith('lemon://');
   }
 
+  function isInsecureExternalHttp(url) {
+    if (!url || !url.startsWith('http://')) return false;
+    try {
+      const h = new URL(url).hostname.toLowerCase();
+      if (h === 'localhost' || h === '127.0.0.1' || h === 'lemon.localhost' || h.endsWith('.localhost')) {
+        return false;
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   function updateSiteRouteButton() {
     const url = shellState.active_url || '';
     const onStation = isWorkstationUrl(url);
+    const canOpenExt = !onStation && (url.startsWith('http://') || url.startsWith('https://'));
     pinPageBtn.style.display = onStation ? 'none' : 'inline-flex';
-    siteRouteBtn.classList.remove('proxied', 'station');
-    if (onStation) {
+    openExternalBtn.style.display = canOpenExt ? 'inline-flex' : 'none';
+    httpWarnBadge.classList.toggle('show', isInsecureExternalHttp(url));
+    siteRouteBtn.classList.remove('proxied', 'station', 'gemini-on', 'gemini-off');
+    if (shellState.active_isolated_proxy) {
+      const gmOnline = isGeminiOnline();
+      const portTag = geminiPortTag(shellState.active_isolated_proxy);
+      siteRouteBtn.classList.add(gmOnline ? 'gemini-on' : 'gemini-off');
+      siteRouteBtn.textContent = (gmOnline ? '✦ ' : '⚠ ') + portTag;
+      siteRouteBtn.title = gmOnline
+        ? 'Изолированный профиль Gemini · HTTP прокси ' + shellState.active_isolated_proxy + ' (онлайн)'
+        : 'Изолированный профиль Gemini · прокси ' + shellState.active_isolated_proxy + ' не отвечает — запустите Xray ' + portTag;
+    } else if (onStation) {
       siteRouteBtn.classList.add('station');
       siteRouteBtn.textContent = '🍋 Станция';
       siteRouteBtn.title = 'Стартовая рабочая станция (локально)';
@@ -683,30 +879,49 @@ html, body {
   function renderTabs() {
     tabsScroll.innerHTML = '';
     const tabs = shellState.tabs || [];
+    const regularCount = tabs.filter((x) => !x.pinned).length;
+    const gmOnline = isGeminiOnline();
     for (const t of tabs) {
       const el = document.createElement('div');
       const isHome = isWorkstationUrl(t.url);
-      el.className = 'tab' + (t.id === shellState.active_tab_id ? ' active' : '') + (isHome ? ' station-tab' : '');
-      el.title = t.title ? (t.title + ' — ' + displayUrl(t.url)) : displayUrl(t.url);
+      const isPinnedGemini = !!t.pinned && !!t.isolated_proxy;
+      el.className = 'tab'
+        + (t.id === shellState.active_tab_id ? ' active' : '')
+        + (isHome ? ' station-tab' : '')
+        + (isPinnedGemini ? ' gemini-tab' : '');
 
-      let prefix = '';
-      if (isHome) {
-        prefix = '<img class="brand-mini" src="http://lemon.localhost/icon.png" alt="" />';
-      } else if (t.proxied) {
-        prefix = '<span class="tab-proxy" title="Через прокси">🛡</span>';
+      if (isPinnedGemini) {
+        const pTag = geminiPortTag(t.isolated_proxy);
+        el.title = 'Gemini · изолированный профиль ' + pTag
+          + (gmOnline ? ' (онлайн)' : ' (прокси выкл)')
+          + (t.loaded ? ' · сессия активна' : ' · ленивый старт')
+          + ' · Alt+G';
+        el.innerHTML =
+          '<span class="gemini-star">✦</span>' +
+          '<span class="tab-title">Gemini</span>' +
+          '<span class="gemini-dot' + (gmOnline ? ' on' : '') + '"></span>';
       } else {
-        prefix = '<span style="font-size:10px;opacity:0.7">🌐</span>';
+        el.title = t.title ? (t.title + ' — ' + displayUrl(t.url)) : displayUrl(t.url);
+
+        let prefix = '';
+        if (isHome) {
+          prefix = '<img class="brand-mini" src="http://lemon.localhost/icon.png" alt="" />';
+        } else if (t.proxied) {
+          prefix = '<span class="tab-proxy" title="Через прокси">🛡</span>';
+        } else {
+          prefix = '<span style="font-size:10px;opacity:0.7">🌐</span>';
+        }
+
+        const label = isHome ? 'Станция' : (t.title || displayUrl(t.url) || 'Новая вкладка');
+        const closeBtn = !t.pinned && regularCount > 1
+          ? '<button class="tab-close" data-close-tab="' + Number(t.id) + '" title="Закрыть (Ctrl+W)">×</button>'
+          : '';
+
+        el.innerHTML = prefix + '<span class="tab-title">' + esc(label) + '</span>' + closeBtn;
       }
 
-      const label = isHome ? 'Станция' : (t.title || displayUrl(t.url) || 'Новая вкладка');
-      const closeBtn = tabs.length > 1
-        ? '<button class="tab-close" data-close-tab="' + t.id + '" title="Закрыть (Ctrl+W)">×</button>'
-        : '';
-
-      el.innerHTML = prefix + '<span class="tab-title">' + label + '</span>' + closeBtn;
-
       el.addEventListener('mousedown', (e) => {
-        if (e.button === 1 && tabs.length > 1) {
+        if (e.button === 1 && !t.pinned && regularCount > 1) {
           e.preventDefault();
           send('tab:close', { id: t.id });
         }
@@ -770,22 +985,32 @@ html, body {
     dockStrip.appendChild(sep1);
 
     const pinnedApps = (shellState.dock_apps || []).filter((a) => a.pinned_dock);
+    const gmOnline = isGeminiOnline();
+    const gmPort = geminiPortTag();
     for (const app of pinnedApps) {
+      const isGeminiApp = app.id === 'gemini' || app.proxy_profile === 'gemini';
       const btn = document.createElement('button');
+      const isOff = isGeminiApp ? !gmOnline : (app.use_proxy && (mode === 'direct' || !proxyOnline));
       btn.className = 'dock-item'
-        + (app.use_proxy ? ' proxied' : '')
-        + (app.use_proxy && (mode === 'direct' || !proxyOnline) ? ' proxy-off' : '')
+        + (app.use_proxy || isGeminiApp ? ' proxied' : '')
+        + (isOff ? ' proxy-off' : '')
         + (!app.url ? ' unconfigured' : '');
-      btn.title = app.url
-        ? (app.use_proxy ? '[PROXY] ' : '') + app.name + ' → ' + app.url + ' (Ctrl+клик — новая вкладка)'
-        : app.name + ' (URL не задан — открыть станцию)';
+      if (isGeminiApp) {
+        btn.title = 'Gemini (' + (gmOnline ? 'онлайн' : 'прокси выкл') + ' · ' + gmPort + ') — Alt+G';
+      } else {
+        btn.title = app.url
+          ? (app.use_proxy ? '[PROXY] ' : '') + app.name + ' → ' + app.url + ' (Ctrl+клик — новая вкладка)'
+          : app.name + ' (URL не задан — открыть станцию)';
+      }
 
       let badgeHtml = '';
-      if (app.use_proxy) {
+      if (isGeminiApp) {
+        badgeHtml = '<span class="mini-badge">' + esc(gmPort) + '</span>';
+      } else if (app.use_proxy) {
         const tag = mode === 'direct' ? 'DIRECT' : 'PROXY';
         badgeHtml = '<span class="mini-badge">' + tag + '</span>';
       }
-      btn.innerHTML = '<span>' + app.icon + '</span><span>' + app.name + '</span>' + badgeHtml;
+      btn.innerHTML = '<span>' + esc(app.icon) + '</span><span>' + esc(app.name) + '</span>' + badgeHtml;
       btn.onclick = (e) => send('dock:open_app', { id: app.id, url: app.url || '', new_tab: e.ctrlKey });
       dockStrip.appendChild(btn);
     }
@@ -800,7 +1025,7 @@ html, body {
         const lbtn = document.createElement('button');
         lbtn.className = 'dock-item quick-link';
         lbtn.title = link.url;
-        lbtn.innerHTML = '<span>' + (link.icon || '🔗') + '</span><span>' + link.title + '</span>';
+        lbtn.innerHTML = '<span>' + esc(link.icon || '🔗') + '</span><span>' + esc(link.title) + '</span>';
         lbtn.onclick = (e) => send(e.ctrlKey ? 'tab:new' : 'nav:go', { input: link.url, url: link.url });
         dockStrip.appendChild(lbtn);
       }
@@ -811,6 +1036,56 @@ html, body {
     manageBtn.textContent = '+ Кнопки';
     manageBtn.onclick = () => send('mode:workstation');
     dockStrip.appendChild(manageBtn);
+
+    // Compact Live System Apps + Happ + Quick Macro right in the pinned Dock strip
+    const sysApps = (shellState.system_apps || []).filter((a) => a.show_in_header);
+    const macros = shellState.launch_macros || [];
+    const pinnedMacro = macros.find((m) => m.pinned_header) || macros[0];
+    const sysStatus = shellState.system_status || {};
+    const sysRunList = sysStatus.apps || [];
+    const happ = sysStatus.happ || {};
+
+    if (sysApps.length > 0 || pinnedMacro) {
+      const spacer = document.createElement('div');
+      spacer.className = 'dock-spacer';
+      dockStrip.appendChild(spacer);
+
+      const tray = document.createElement('div');
+      tray.className = 'dock-sys-tray';
+
+      for (const app of sysApps) {
+        const rt = sysRunList.find((x) => x.id === app.id) || {};
+        const isRun = !!rt.running;
+        const sb = document.createElement('button');
+        sb.className = 'dock-sys-btn' + (isRun ? ' running' : '');
+        let title = app.name + (isRun ? ' · запущено' : ' · выкл');
+        if (app.id === 'happ' && happ.connected && happ.server_name) {
+          title = 'Happ · ' + happ.server_name + ' (:' + happ.socks5_port + ')';
+        }
+        sb.title = title;
+        const xraySvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="5" fill="#18222a" stroke="#38bdf8" stroke-width="1.8"/><path d="M7.5 7.5L16.5 16.5M16.5 7.5L7.5 16.5" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="2.3" fill="#f5d547"/></svg>';
+        const iconHtml = rt.has_icon
+          ? '<img src="http://lemon.localhost/app-icon/' + encodeURIComponent(app.id) + '.png" alt="" />'
+          : ((app.id === 'xray-20808' || (app.name || '').toLowerCase().includes('xray'))
+              ? xraySvg
+              : '<span>' + esc(app.fallback_icon || '⚡') + '</span>');
+        const badgeHtml = app.badge ? '<span style="font-size:9px;color:var(--accent);font-weight:700">' + esc(app.badge) + '</span>' : '';
+        sb.innerHTML = iconHtml + badgeHtml + '<span class="sdot"></span>';
+        sb.onclick = () => send('sys:launch_app', { id: app.id });
+        tray.appendChild(sb);
+      }
+
+      if (pinnedMacro) {
+        const mb = document.createElement('button');
+        mb.className = 'dock-macro-btn';
+        mb.title = pinnedMacro.description || pinnedMacro.name;
+        mb.textContent = (pinnedMacro.icon || '⚡') + ' ' + pinnedMacro.name;
+        mb.onclick = () => send('sys:run_macro', { id: pinnedMacro.id });
+        tray.appendChild(mb);
+      }
+
+      dockStrip.appendChild(tray);
+    }
   }
 
   document.getElementById('btn-new-tab').addEventListener('click', () => send('tab:new', {}));
@@ -823,7 +1098,7 @@ html, body {
   );
 
   siteRouteBtn.addEventListener('click', () => {
-    if (isWorkstationUrl(shellState.active_url)) {
+    if (shellState.active_isolated_proxy || isWorkstationUrl(shellState.active_url)) {
       send('proxy:open_settings');
     } else if (shellState.proxy_mode === 'smart') {
       send('proxy:toggle_current_site');
@@ -840,6 +1115,10 @@ html, body {
     pinPageBtn.classList.add('pinned');
     setTimeout(() => pinPageBtn.classList.remove('pinned'), 900);
     send('link:pin_current');
+  });
+
+  openExternalBtn.addEventListener('click', () => {
+    send('nav:open_external');
   });
 
   omnibox.addEventListener('keydown', (e) => {
@@ -872,15 +1151,19 @@ html, body {
 
   window.addEventListener('keydown', (e) => {
     const mod = e.ctrlKey || e.metaKey;
-    const key = e.key.toLowerCase();
-    if (mod && key === 'l') {
+    const key = (e.key || '').toLowerCase();
+    const code = e.code || '';
+    if (e.altKey && !mod && (key === 'g' || code === 'KeyG')) {
+      e.preventDefault();
+      send('gemini:toggle');
+    } else if (mod && (key === 'l' || code === 'KeyL')) {
       e.preventDefault();
       omnibox.focus();
       omnibox.select();
-    } else if (mod && key === 't') {
+    } else if (mod && (key === 't' || code === 'KeyT')) {
       e.preventDefault();
       send('tab:new', {});
-    } else if (mod && key === 'w') {
+    } else if (mod && (key === 'w' || code === 'KeyW')) {
       e.preventDefault();
       send('tab:close_active');
     } else if (mod && e.key === 'Tab') {
@@ -919,6 +1202,8 @@ html, body {
       shellState.active_tab_id = data.active_tab_id;
       shellState.active_url = data.active_url || '';
       shellState.active_proxied = !!data.active_proxied;
+      shellState.active_pinned = !!data.active_pinned;
+      shellState.active_isolated_proxy = data.active_isolated_proxy || null;
       if (document.activeElement !== omnibox) {
         omnibox.value = displayUrl(shellState.active_url);
       }
@@ -929,6 +1214,8 @@ html, body {
     updateDock(data) {
       shellState = Object.assign({}, shellState, data);
       updateProxyAppearance();
+      updateSiteRouteButton();
+      renderTabs();
       renderDockStrip();
       renderSuggestions();
     },
@@ -936,8 +1223,19 @@ html, body {
     setProxyHealth(health) {
       shellState.proxy_health = health;
       updateProxyAppearance();
+      updateSiteRouteButton();
+      renderTabs();
       renderDockStrip();
     },
+
+    setSystemStatus(sysStatus) {
+      shellState.system_status = sysStatus;
+      updateSiteRouteButton();
+      renderTabs();
+      renderDockStrip();
+    },
+
+    showNotice(_payload) {},
 
     renderModules(modules) {
       modulePills.innerHTML = '';
@@ -947,7 +1245,7 @@ html, body {
         btn.className = 'pill' + (m.enabled ? ' on' : '');
         btn.title = m.description;
         btn.dataset.id = m.id;
-        btn.innerHTML = '<span class="dot"></span>' + m.short_label;
+        btn.innerHTML = '<span class="dot"></span>' + esc(m.short_label);
         btn.addEventListener('click', () => {
           const next = !btn.classList.contains('on');
           btn.classList.toggle('on', next);
@@ -977,7 +1275,7 @@ html, body {
     },
 
     setMetrics(m) {
-      ramBadge.innerHTML = '<strong>' + m.private_mb + '</strong>MB · ' + m.process_count + 'p';
+      ramBadge.innerHTML = '<strong>' + esc(m.private_mb) + '</strong>MB · ' + esc(m.process_count) + 'p';
       ramBadge.title =
         'Private Memory: ' + m.private_mb + ' MB | Summed Working Set: ' + m.working_set_mb + ' MB | Processes: ' + m.process_count;
     }
