@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lemon Workstation</title>
+<style id="theme-vars">
+:root {
+  --bg: #131311;
+  --surface: #1d1d19;
+  --surface-hover: #292922;
+  --border: #323228;
+  --text: #f3f3ea;
+  --muted: #9b9b88;
+  --accent: #f5d547;
+  --accent-text: #161610;
+  --ok: #7ce38b;
+  --warn: #f5b947;
+}
+</style>
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  min-height: 100%;
+  background:
+    radial-gradient(900px 420px at 50% -120px, color-mix(in srgb, var(--accent) 11%, transparent), transparent 70%),
+    radial-gradient(600px 360px at 85% 20%, color-mix(in srgb, var(--ok) 6%, transparent), transparent 70%),
+    var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.45;
+  overflow-x: hidden;
+}
+
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 28px 24px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Header */
+.top-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.brand-title {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.brand-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.clock {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin-right: 6px;
+}
+
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+}
+
+.chip-btn:hover {
+  background: var(--surface-hover);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+
+.chip-btn:active {
+  transform: scale(0.98);
+}
+
+.chip-btn.active {
+  border-color: color-mix(in srgb, var(--accent) 70%, var(--border));
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  color: var(--accent);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex-shrink: 0;
+}
+
+.dot.ok { background: var(--ok); box-shadow: 0 0 8px color-mix(in srgb, var(--ok) 70%, transparent); }
+.dot.warn { background: var(--warn); box-shadow: 0 0 8px color-mix(in srgb, var(--warn) 60%, transparent); }
+.dot.err { background: #fb7185; }
+
+/* Search box (Chrome/Brave Start Desktop feel) */
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.search-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3), 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.search-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-size: 14.5px;
+  font-family: inherit;
+}
+
+.search-input::placeholder {
+  color: var(--muted);
+}
+
+.search-hints {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.hint-tag {
+  font-size: 11px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--bg) 65%, var(--surface));
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 7px;
+  cursor: pointer;
+}
+
+.hint-tag:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+/* Section headers */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.section-title {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Proxy-Framed Zone (YouTube & proxied apps) */
+.proxy-frame {
+  position: relative;
+  border-radius: 16px;
+  padding: 18px 18px 16px;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--ok) 50%, var(--border));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ok) 14%, transparent), 0 10px 30px rgba(0,0,0,0.22);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.proxy-frame.offline {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--warn) 65%, var(--border));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--warn) 12%, transparent);
+}
+
+.proxy-frame.direct {
+  border-style: dashed;
+  border-color: color-mix(in srgb, #fb7185 55%, var(--border));
+  box-shadow: none;
+}
+
+.proxy-frame-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.proxy-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: color-mix(in srgb, var(--ok) 14%, var(--bg));
+  color: var(--ok);
+  border: 1px solid color-mix(in srgb, var(--ok) 40%, transparent);
+}
+
+.proxy-frame.offline .proxy-badge {
+  background: color-mix(in srgb, var(--warn) 14%, var(--bg));
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+}
+
+.proxy-frame.direct .proxy-badge {
+  background: color-mix(in srgb, #fb7185 12%, var(--bg));
+  color: #fb7185;
+  border-color: color-mix(in srgb, #fb7185 40%, transparent);
+}
+
+.proxy-frame-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mini-btn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mini-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.mini-btn.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.mini-btn.primary:hover {
+  filter: brightness(1.06);
+  color: var(--accent-text);
+}
+
+.proxied-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.yt-hero-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 270px;
+  flex: 1 1 280px;
+  max-width: 420px;
+  padding: 14px 16px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--bg) 55%, var(--surface));
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.yt-hero-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--ok) 65%, var(--border));
+  background: var(--surface-hover);
+}
+
+.yt-icon-box {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+  background: rgba(255, 71, 87, 0.14);
+  border: 1px solid rgba(255, 71, 87, 0.35);
+  color: #ff4757;
+  flex-shrink: 0;
+}
+
+.yt-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.yt-name {
+  font-size: 15px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.yt-url {
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.yt-tags {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.tiny-tag {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  background: var(--surface);
+}
+
+.tiny-tag.accent {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent);
+}
+
+/* Lemon Dock Container (styled after lemon-dock screenshot) */
+.dock-panel {
+  background: color-mix(in srgb, var(--surface) 92%, #0c0e12);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+
+.dock-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+}
+
+.dock-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 88px;
+  padding: 10px 8px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--bg) 52%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+  cursor: pointer;
+  transition: transform 0.13s ease, background 0.13s ease, border-color 0.13s ease;
+  text-align: center;
+}
+
+.dock-tile:hover {
+  transform: translateY(-2px);
+  background: var(--surface-hover);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+
+.dock-tile.proxy-tile {
+  border-color: color-mix(in srgb, var(--ok) 45%, var(--border));
+}
+
+.dock-tile.unconfigured {
+  opacity: 0.78;
+  border-style: dashed;
+}
+
+.dock-tile .arrow {
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  font-size: 10px;
+  color: var(--muted);
+  opacity: 0.65;
+}
+
+.dock-tile .status-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--muted) 55%, transparent);
+}
+
+.dock-tile.configured .status-dot {
+  background: var(--ok);
+}
+
+.dock-tile.pinned .status-dot {
+  background: var(--accent);
+}
+
+.dock-tile .edit-btn {
+  position: absolute;
+  bottom: 5px;
+  right: 5px;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 0.12s ease;
+}
+
+.dock-tile:hover .edit-btn {
+  opacity: 1;
+}
+
+.dock-tile .edit-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.dock-tile .tile-icon {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.dock-tile .tile-name {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dock-tile.add-tile {
+  border-style: dashed;
+  color: var(--muted);
+  background: transparent;
+}
+
+.dock-tile.add-tile:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Quick Links & Macros section */
+.quick-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.quick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.quick-chip:hover {
+  background: var(--surface-hover);
+  border-color: var(--accent);
+}
+
+.quick-chip .del {
+  margin-left: 3px;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 0 3px;
+  border-radius: 4px;
+}
+
+.quick-chip .del:hover {
+  color: #fb7185;
+  background: rgba(251, 113, 133, 0.12);
+}
+
+.empty-note {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 6px 2px;
+}
+
+/* Modal overlay */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 50;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal {
+  width: 100%;
+  max-width: 470px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.close-x {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.close-x:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field label {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.field input[type="text"] {
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+
+.field input[type="text"]:focus {
+  border-color: var(--accent);
+}
+
+.mode-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.mode-card {
+  padding: 10px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted);
+  text-align: center;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.12s ease;
+}
+
+.mode-card.selected {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg));
+}
+
+.port-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.check-row input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+}
+
+.emoji-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.emoji-pick {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.emoji-pick:hover {
+  border-color: var(--accent);
+}
+
+.modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.foot-right {
+  display: flex;
+  gap: 8px;
+}
+
+.danger-btn {
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(251, 113, 133, 0.35);
+  background: rgba(251, 113, 133, 0.1);
+  color: #fb7185;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.danger-btn:hover {
+  background: rgba(251, 113, 133, 0.2);
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <!-- Header -->
+  <header class="top-header">
+    <div class="brand">
+      <div class="brand-logo">🍋</div>
+      <div>
+        <div class="brand-title">Lemon Workstation</div>
+        <div class="brand-sub">Стартовый стол браузера · модульная рабочая станция</div>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="clock" id="clock">--:--</div>
+      <button class="chip-btn" id="btn-open-proxy" title="Открыть настройку прокси">
+        <span class="dot" id="hdr-proxy-dot"></span>
+        <span id="hdr-proxy-label">Proxy...</span>
+      </button>
+      <button class="chip-btn" id="btn-pin-dock" title="Закрепить быструю панель Lemon Dock в режиме браузера">
+        📌 <span id="pin-dock-label">Док в браузере</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Omnibox / Search -->
+  <div class="search-box">
+    <span style="font-size:16px;opacity:0.75">⌕</span>
+    <input
+      id="home-search"
+      class="search-input"
+      type="text"
+      placeholder="Введите адрес сайта или поисковый запрос (yt ..., g ..., ddg ...)"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <div class="search-hints">
+      <span class="hint-tag" data-prefix="yt ">yt поиск</span>
+      <span class="hint-tag" data-prefix="g ">google</span>
+      <span class="hint-tag" data-prefix="ddg ">ddg</span>
+    </div>
+  </div>
+
+  <!-- Proxied Media / Services Frame -->
+  <section>
+    <div class="section-head">
+      <div class="section-title">🛡 Контур прокси · YouTube и внешние сервисы</div>
+      <div class="section-actions">
+        <button class="mini-btn" id="btn-check-xray">↻ Проверить xray</button>
+        <button class="mini-btn" id="btn-proxy-settings">⚙ Настроить прокси</button>
+      </div>
+    </div>
+
+    <div class="proxy-frame" id="proxy-frame">
+      <div class="proxy-frame-bar">
+        <div class="proxy-badge" id="proxy-frame-badge">
+          <span class="dot" id="frame-proxy-dot"></span>
+          <span id="frame-proxy-text">Проверка состояния прокси...</span>
+        </div>
+        <div class="proxy-frame-tools" id="proxy-frame-tools"></div>
+      </div>
+      <div class="proxied-grid" id="proxied-grid"></div>
+    </div>
+  </section>
+
+  <!-- Lemon Dock Projects Grid -->
+  <section>
+    <div class="section-head">
+      <div class="section-title">🍋 Lemon Dock · Быстрый доступ к проектам и приложениям</div>
+      <div class="section-actions">
+        <button class="mini-btn" id="btn-add-app">+ Добавить кнопку</button>
+      </div>
+    </div>
+
+    <div class="dock-panel">
+      <div class="dock-grid" id="dock-grid"></div>
+    </div>
+  </section>
+
+  <!-- Quick Pinned Links & Future Macros -->
+  <section>
+    <div class="section-head">
+      <div class="section-title">🔗 Закреплённые ссылки и быстрые действия (задел под макросы)</div>
+      <div class="section-actions">
+        <button class="mini-btn" id="btn-add-link">+ Закрепить ссылку</button>
+      </div>
+    </div>
+
+    <div class="quick-strip" id="quick-strip"></div>
+  </section>
+</div>
+
+<!-- Proxy Settings Modal -->
+<div class="modal-backdrop" id="proxy-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">⚙ Настройка прокси (xray)</div>
+      <button class="close-x" data-close="proxy-modal">×</button>
+    </div>
+
+    <div class="field">
+      <label>Режим подключения</label>
+      <div class="mode-cards" id="proxy-mode-cards">
+        <div class="mode-card" data-mode="socks5">SOCKS5</div>
+        <div class="mode-card" data-mode="http">HTTP / HTTPS</div>
+        <div class="mode-card" data-mode="direct">Direct (выкл)</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>SOCKS5 адрес (локальный xray)</label>
+      <input type="text" id="in-socks5" placeholder="127.0.0.1:10808" />
+    </div>
+
+    <div class="field">
+      <label>HTTP / HTTPS адрес (локальный xray)</label>
+      <input type="text" id="in-http" placeholder="127.0.0.1:10809" />
+    </div>
+
+    <div class="field">
+      <label>Исключения (без прокси, через ;)</label>
+      <input type="text" id="in-bypass" placeholder="localhost;127.0.0.1;lemon.localhost;*.localhost" />
+    </div>
+
+    <div class="port-row">
+      <span id="modal-port-status">Проверка локальных портов...</span>
+      <button class="mini-btn" id="btn-modal-probe">Проверить</button>
+    </div>
+
+    <div class="modal-foot">
+      <span style="font-size:11px;color:var(--muted)">При смене прокси окно быстро перезапустится с сохранением сессии</span>
+      <div class="foot-right">
+        <button class="mini-btn" data-close="proxy-modal">Отмена</button>
+        <button class="mini-btn primary" id="btn-save-proxy">Применить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- App Widget Editor Modal -->
+<div class="modal-backdrop" id="app-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="app-modal-title">Настройка кнопки приложения</div>
+      <button class="close-x" data-close="app-modal">×</button>
+    </div>
+
+    <input type="hidden" id="app-id" />
+
+    <div class="field">
+      <label>Название</label>
+      <input type="text" id="app-name" placeholder="Например: Boards" />
+    </div>
+
+    <div class="field">
+      <label>Иконка (эмодзи или символ)</label>
+      <input type="text" id="app-icon" placeholder="🍋" />
+      <div class="emoji-row" id="emoji-row"></div>
+    </div>
+
+    <div class="field">
+      <label>URL приложения (локальный или веб)</label>
+      <input type="text" id="app-url" placeholder="http://127.0.0.1:3000 или https://..." />
+    </div>
+
+    <label class="check-row">
+      <input type="checkbox" id="app-use-proxy" />
+      <span>Работает под прокси (показать в информирующей рамке прокси)</span>
+    </label>
+
+    <label class="check-row">
+      <input type="checkbox" id="app-pinned-dock" />
+      <span>Закрепить в быстром Lemon Dock в режиме браузера</span>
+    </label>
+
+    <div class="modal-foot">
+      <button class="danger-btn" id="btn-delete-app" style="display:none">Удалить</button>
+      <div class="foot-right">
+        <button class="mini-btn" data-close="app-modal">Отмена</button>
+        <button class="mini-btn primary" id="btn-save-app">Сохранить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Link Modal -->
+<div class="modal-backdrop" id="link-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">🔗 Закрепить быструю ссылку</div>
+      <button class="close-x" data-close="link-modal">×</button>
+    </div>
+
+    <div class="field">
+      <label>Название</label>
+      <input type="text" id="link-title" placeholder="Например: Доска спринта" />
+    </div>
+
+    <div class="field">
+      <label>URL</label>
+      <input type="text" id="link-url" placeholder="https://... или http://127.0.0.1:..." />
+    </div>
+
+    <div class="field">
+      <label>Иконка</label>
+      <input type="text" id="link-icon" value="🔗" />
+    </div>
+
+    <div class="modal-foot">
+      <span></span>
+      <div class="foot-right">
+        <button class="mini-btn" data-close="link-modal">Отмена</button>
+        <button class="mini-btn primary" id="btn-save-link">Закрепить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const send = (type, payload = {}) => {
+    try {
+      window.ipc.postMessage(JSON.stringify({ type, ...payload }));
+    } catch (_) {}
+  };
+
+  let state = {
+    proxy_mode: 'socks5',
+    socks5_proxy: '127.0.0.1:10808',
+    http_proxy: '127.0.0.1:10809',
+    proxy_bypass: 'localhost;127.0.0.1;lemon.localhost;*.localhost',
+    dock_pinned: true,
+    yt_clean: true,
+    dock_apps: [],
+    quick_links: [],
+    proxy_health: {
+      socks5_online: false,
+      http_online: false,
+      socks5_addr: '127.0.0.1:10808',
+      http_addr: '127.0.0.1:10809',
+    },
+  };
+
+  let modalProxyMode = 'socks5';
+
+  // Live clock
+  function updateClock() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('clock').textContent = hh + ':' + mm;
+  }
+  updateClock();
+  setInterval(updateClock, 15000);
+
+  // Emoji picker chips
+  const quickEmojis = ['🍋','▶','⚡','📊','📰','✅','⏳','🧬','🚀','📒','🎞️','🤖','🔎','🌐','📌','🛠️'];
+  const emojiRow = document.getElementById('emoji-row');
+  for (const em of quickEmojis) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'emoji-pick';
+    b.textContent = em;
+    b.onclick = () => { document.getElementById('app-icon').value = em; };
+    emojiRow.appendChild(b);
+  }
+
+  // Search box
+  const searchInput = document.getElementById('home-search');
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      send('home:go', { input: searchInput.value });
+    }
+  });
+
+  document.querySelectorAll('.hint-tag').forEach((el) => {
+    el.addEventListener('click', () => {
+      searchInput.value = el.dataset.prefix;
+      searchInput.focus();
+    });
+  });
+
+  // Modal helpers
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+  document.querySelectorAll('[data-close]').forEach((el) => {
+    el.addEventListener('click', () => closeModal(el.dataset.close));
+  });
+  document.querySelectorAll('.modal-backdrop').forEach((bg) => {
+    bg.addEventListener('click', (e) => {
+      if (e.target === bg) bg.classList.remove('open');
+    });
+  });
+
+  // Proxy modal logic
+  function openProxyModal() {
+    modalProxyMode = state.proxy_mode;
+    document.getElementById('in-socks5').value = state.socks5_proxy;
+    document.getElementById('in-http').value = state.http_proxy;
+    document.getElementById('in-bypass').value = state.proxy_bypass;
+    syncProxyModeCards();
+    renderModalPortStatus();
+    openModal('proxy-modal');
+    send('home:probe_proxy');
+  }
+
+  function syncProxyModeCards() {
+    document.querySelectorAll('#proxy-mode-cards .mode-card').forEach((c) => {
+      c.classList.toggle('selected', c.dataset.mode === modalProxyMode);
+    });
+  }
+
+  document.querySelectorAll('#proxy-mode-cards .mode-card').forEach((c) => {
+    c.addEventListener('click', () => {
+      modalProxyMode = c.dataset.mode;
+      syncProxyModeCards();
+    });
+  });
+
+  function renderModalPortStatus() {
+    const h = state.proxy_health || {};
+    const s = h.socks5_online ? '🟢 SOCKS5 online' : '⚪ SOCKS5 offline';
+    const ht = h.http_online ? '🟢 HTTP online' : '⚪ HTTP offline';
+    document.getElementById('modal-port-status').textContent = s + '  ·  ' + ht;
+  }
+
+  document.getElementById('btn-open-proxy').addEventListener('click', openProxyModal);
+  document.getElementById('btn-proxy-settings').addEventListener('click', openProxyModal);
+  document.getElementById('btn-check-xray').addEventListener('click', () => send('home:probe_proxy'));
+  document.getElementById('btn-modal-probe').addEventListener('click', () => send('home:probe_proxy'));
+
+  document.getElementById('btn-save-proxy').addEventListener('click', () => {
+    send('home:save_proxy', {
+      proxy_mode: modalProxyMode,
+      socks5_proxy: document.getElementById('in-socks5').value.trim(),
+      http_proxy: document.getElementById('in-http').value.trim(),
+      proxy_bypass: document.getElementById('in-bypass').value.trim(),
+    });
+    closeModal('proxy-modal');
+  });
+
+  // Pin dock button
+  document.getElementById('btn-pin-dock').addEventListener('click', () => {
+    send('home:toggle_dock_pin', { pinned: !state.dock_pinned });
+  });
+
+  // App editor modal
+  function openAppModal(app) {
+    const isEdit = !!app;
+    document.getElementById('app-modal-title').textContent = isEdit
+      ? 'Настроить кнопку: ' + app.name
+      : 'Новая кнопка приложения';
+    document.getElementById('app-id').value = isEdit ? app.id : '';
+    document.getElementById('app-name').value = isEdit ? app.name : '';
+    document.getElementById('app-icon').value = isEdit ? app.icon : '🍋';
+    document.getElementById('app-url').value = isEdit ? app.url : '';
+    document.getElementById('app-use-proxy').checked = isEdit ? !!app.use_proxy : false;
+    document.getElementById('app-pinned-dock').checked = isEdit ? !!app.pinned_dock : true;
+    document.getElementById('btn-delete-app').style.display = isEdit ? 'inline-block' : 'none';
+    openModal('app-modal');
+    setTimeout(() => {
+      const target = isEdit && !app.url ? document.getElementById('app-url') : document.getElementById('app-name');
+      target.focus();
+    }, 30);
+  }
+
+  document.getElementById('btn-add-app').addEventListener('click', () => openAppModal(null));
+
+  document.getElementById('btn-save-app').addEventListener('click', () => {
+    const name = document.getElementById('app-name').value.trim();
+    if (!name) return;
+    send('home:save_app', {
+      id: document.getElementById('app-id').value.trim(),
+      name,
+      icon: document.getElementById('app-icon').value.trim() || '🍋',
+      url: document.getElementById('app-url').value.trim(),
+      use_proxy: document.getElementById('app-use-proxy').checked,
+      pinned_dock: document.getElementById('app-pinned-dock').checked,
+    });
+    closeModal('app-modal');
+  });
+
+  document.getElementById('btn-delete-app').addEventListener('click', () => {
+    const id = document.getElementById('app-id').value.trim();
+    if (id) send('home:delete_app', { id });
+    closeModal('app-modal');
+  });
+
+  // Quick link modal
+  document.getElementById('btn-add-link').addEventListener('click', () => {
+    document.getElementById('link-title').value = '';
+    document.getElementById('link-url').value = '';
+    document.getElementById('link-icon').value = '🔗';
+    openModal('link-modal');
+  });
+
+  document.getElementById('btn-save-link').addEventListener('click', () => {
+    const title = document.getElementById('link-title').value.trim();
+    const url = document.getElementById('link-url').value.trim();
+    if (!title || !url) return;
+    send('home:add_link', {
+      title,
+      url,
+      icon: document.getElementById('link-icon').value.trim() || '🔗',
+    });
+    closeModal('link-modal');
+  });
+
+  // Renderers
+  function render() {
+    const h = state.proxy_health || {};
+    const mode = state.proxy_mode;
+    const isSocks = mode === 'socks5';
+    const isHttp = mode === 'http';
+    const isDirect = mode === 'direct';
+    const activeAddr = isSocks ? state.socks5_proxy : isHttp ? state.http_proxy : 'direct';
+    const activeOnline = isSocks ? h.socks5_online : isHttp ? h.http_online : false;
+
+    // Header proxy pill
+    const hdrDot = document.getElementById('hdr-proxy-dot');
+    const hdrLabel = document.getElementById('hdr-proxy-label');
+    hdrDot.className = 'dot ' + (isDirect ? 'err' : activeOnline ? 'ok' : 'warn');
+    hdrLabel.textContent = isDirect
+      ? 'Direct (без прокси)'
+      : (isSocks ? 'SOCKS5 ' : 'HTTP ') + activeAddr + (activeOnline ? ' · xray online' : ' · xray offline');
+
+    // Pin dock button
+    const pinBtn = document.getElementById('btn-pin-dock');
+    pinBtn.classList.toggle('active', !!state.dock_pinned);
+    document.getElementById('pin-dock-label').textContent = state.dock_pinned
+      ? 'Док закреплён'
+      : 'Закрепить док';
+
+    // Proxy Frame state
+    const frame = document.getElementById('proxy-frame');
+    frame.classList.toggle('offline', !isDirect && !activeOnline);
+    frame.classList.toggle('direct', isDirect);
+
+    const frameDot = document.getElementById('frame-proxy-dot');
+    const frameText = document.getElementById('frame-proxy-text');
+    const frameTools = document.getElementById('proxy-frame-tools');
+    frameDot.className = 'dot ' + (isDirect ? 'err' : activeOnline ? 'ok' : 'warn');
+
+    if (isDirect) {
+      frameText.textContent = 'РЕЖИМ DIRECT · Прокси отключён (YouTube может не открыться)';
+      frameTools.innerHTML = '';
+      const enableBtn = document.createElement('button');
+      enableBtn.className = 'mini-btn primary';
+      enableBtn.textContent = 'Включить SOCKS5 :' + (state.socks5_proxy.split(':').pop() || '10808');
+      enableBtn.onclick = () => send('home:save_proxy', {
+        proxy_mode: 'socks5',
+        socks5_proxy: state.socks5_proxy,
+        http_proxy: state.http_proxy,
+        proxy_bypass: state.proxy_bypass,
+      });
+      frameTools.appendChild(enableBtn);
+    } else if (activeOnline) {
+      frameText.textContent = 'РАБОТАЕТ ПОД ПРОКСИ · ' + (isSocks ? 'SOCKS5 ' : 'HTTP ') + activeAddr + ' · xray активен';
+      frameTools.innerHTML = '<span class="tiny-tag accent">' + (state.yt_clean ? 'YT Clean: ON' : 'YT Clean: OFF') + '</span>';
+    } else {
+      frameText.textContent = 'КОНТУР ПРОКСИ · ' + (isSocks ? 'SOCKS5 ' : 'HTTP ') + activeAddr + ' · порт xray не отвечает';
+      frameTools.innerHTML = '<span class="tiny-tag">Запустите локальный xray</span>';
+    }
+
+    // Proxied apps inside the Proxy Frame (YouTube + any app with use_proxy=true)
+    const proxiedGrid = document.getElementById('proxied-grid');
+    proxiedGrid.innerHTML = '';
+    const proxiedApps = (state.dock_apps || []).filter((a) => a.use_proxy);
+    for (const app of proxiedApps) {
+      const card = document.createElement('div');
+      card.className = 'yt-hero-card';
+      card.innerHTML =
+        '<div class="yt-icon-box">' + app.icon + '</div>' +
+        '<div class="yt-info">' +
+          '<div class="yt-name">' + app.name + ' <span style="font-size:11px;color:var(--muted)">↗</span></div>' +
+          '<div class="yt-url">' + (app.url || 'Нажмите, чтобы задать URL') + '</div>' +
+          '<div class="yt-tags">' +
+            '<span class="tiny-tag">' + (isDirect ? 'Direct' : (isSocks ? 'SOCKS5' : 'HTTP') + ' proxy') + '</span>' +
+            (app.id === 'youtube' ? '<span class="tiny-tag accent">Без Shorts</span>' : '') +
+          '</div>' +
+        '</div>' +
+        '<button class="mini-btn" title="Редактировать" data-edit="1">✎</button>';
+
+      card.addEventListener('click', (e) => {
+        if (e.target.dataset.edit) {
+          e.stopPropagation();
+          openAppModal(app);
+          return;
+        }
+        if (!app.url) {
+          openAppModal(app);
+        } else {
+          send('home:open_app', { id: app.id, url: app.url, use_proxy: app.use_proxy });
+        }
+      });
+      proxiedGrid.appendChild(card);
+    }
+
+    // Lemon Dock Grid (workspace apps)
+    const dockGrid = document.getElementById('dock-grid');
+    dockGrid.innerHTML = '';
+    const workspaceApps = (state.dock_apps || []).filter((a) => !a.use_proxy);
+    for (const app of workspaceApps) {
+      const tile = document.createElement('div');
+      tile.className = 'dock-tile'
+        + (app.url ? ' configured' : ' unconfigured')
+        + (app.pinned_dock ? ' pinned' : '');
+      tile.title = app.url
+        ? app.name + ' → ' + app.url
+        : app.name + ' (нажмите, чтобы указать URL проекта)';
+      tile.innerHTML =
+        '<span class="arrow">↗</span>' +
+        '<span class="status-dot"></span>' +
+        '<div class="tile-icon">' + app.icon + '</div>' +
+        '<div class="tile-name">' + app.name + '</div>' +
+        '<button class="edit-btn" title="Настроить кнопку">✎</button>';
+
+      tile.addEventListener('click', (e) => {
+        if (e.target.classList.contains('edit-btn')) {
+          e.stopPropagation();
+          openAppModal(app);
+          return;
+        }
+        if (!app.url) {
+          openAppModal(app);
+        } else {
+          send('home:open_app', { id: app.id, url: app.url, use_proxy: app.use_proxy });
+        }
+      });
+      dockGrid.appendChild(tile);
+    }
+
+    // "+ Add" tile inside dock
+    const addTile = document.createElement('div');
+    addTile.className = 'dock-tile add-tile';
+    addTile.innerHTML = '<div class="tile-icon">＋</div><div class="tile-name">Добавить</div>';
+    addTile.onclick = () => openAppModal(null);
+    dockGrid.appendChild(addTile);
+
+    // Quick Links strip
+    const quickStrip = document.getElementById('quick-strip');
+    quickStrip.innerHTML = '';
+    const links = state.quick_links || [];
+    if (links.length === 0) {
+      const note = document.createElement('div');
+      note.className = 'empty-note';
+      note.textContent = 'Пока нет закреплённых ссылок — нажмите ★ в панели браузера на любой странице или «+ Закрепить ссылку» справа.';
+      quickStrip.appendChild(note);
+    } else {
+      for (const link of links) {
+        const chip = document.createElement('div');
+        chip.className = 'quick-chip';
+        chip.title = link.url;
+        chip.innerHTML =
+          '<span>' + (link.icon || '🔗') + '</span>' +
+          '<span>' + link.title + '</span>' +
+          '<span class="del" title="Удалить">×</span>';
+        chip.addEventListener('click', (e) => {
+          if (e.target.classList.contains('del')) {
+            e.stopPropagation();
+            send('home:delete_link', { id: link.id });
+            return;
+          }
+          send('home:go', { input: link.url });
+        });
+        quickStrip.appendChild(chip);
+      }
+    }
+
+    renderModalPortStatus();
+  }
+
+  // Rust -> Home API
+  window.__home = {
+    setState(newState) {
+      state = Object.assign({}, state, newState);
+      if (newState.theme_css) {
+        document.getElementById('theme-vars').textContent = ':root {' + newState.theme_css + '}';
+      }
+      render();
+      if (location.hash === '#proxy') {
+        history.replaceState(null, '', location.pathname);
+        openProxyModal();
+      }
+    },
+    setProxyHealth(health) {
+      state.proxy_health = health;
+      render();
+    },
+    applyTheme(cssVars) {
+      document.getElementById('theme-vars').textContent = ':root {' + cssVars + '}';
+    },
+    openProxyModal() {
+      openProxyModal();
+    },
+  };
+
+  send('home:ready');
+})();
+</script>
+</body>
+</html>

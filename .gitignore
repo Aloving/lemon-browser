@@ -1,0 +1,15 @@
+# Rust build outputs
+/target/
+/dist/
+**/*.rs.bk
+
+# Runtime browser profile, cookies, and local config
+/profile/
+lemon-browser.json
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
