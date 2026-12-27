@@ -86,9 +86,21 @@ impl BrowserModule for SearchModule {
                 encode_query(rest.trim())
             ));
         }
+        if let Some(rest) = trimmed.strip_prefix("ya ") {
+            return Some(format!(
+                "https://yandex.ru/search/?text={}",
+                encode_query(rest.trim())
+            ));
+        }
         if let Some(rest) = trimmed.strip_prefix("ddg ") {
             return Some(format!(
                 "https://duckduckgo.com/?q={}",
+                encode_query(rest.trim())
+            ));
+        }
+        if let Some(rest) = trimmed.strip_prefix("p ") {
+            return Some(format!(
+                "https://www.perplexity.ai/search?q={}",
                 encode_query(rest.trim())
             ));
         }

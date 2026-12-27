@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 pub const LEMON_HOME_URL: &str = "http://lemon.localhost/home";
 pub const LEMON_SETTINGS_URL: &str = "http://lemon.localhost/home#proxy";
@@ -9,6 +10,7 @@ pub const LEMON_SETTINGS_URL: &str = "http://lemon.localhost/home#proxy";
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ProxyMode {
+    Smart,
     Socks5,
     Http,
     Direct,
@@ -17,6 +19,7 @@ pub enum ProxyMode {
 impl ProxyMode {
     pub fn as_str(&self) -> &'static str {
         match self {
+            ProxyMode::Smart => "smart",
             ProxyMode::Socks5 => "socks5",
             ProxyMode::Http => "http",
             ProxyMode::Direct => "direct",
@@ -25,9 +28,10 @@ impl ProxyMode {
 
     pub fn from_str(s: &str) -> Self {
         match s.to_ascii_lowercase().as_str() {
+            "socks5" | "socks" => ProxyMode::Socks5,
             "http" | "https" => ProxyMode::Http,
             "direct" | "none" | "off" => ProxyMode::Direct,
-            _ => ProxyMode::Socks5,
+            _ => ProxyMode::Smart,
         }
     }
 }
@@ -77,6 +81,43 @@ fn default_link_icon() -> String {
 
 fn default_link_kind() -> String {
     "link".to_string()
+}
+
+/// Lightweight history item for instant omnibox autocomplete (no SQLite overhead).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct HistoryEntry {
+    pub url: String,
+    pub title: String,
+    pub visited_at: u64,
+}
+
+pub fn default_proxy_domains() -> Vec<String> {
+    [
+        "youtube.com",
+        "youtu.be",
+        "googlevideo.com",
+        "ytimg.com",
+        "ggpht.com",
+        "youtubei.googleapis.com",
+        "discord.com",
+        "discord.gg",
+        "discordapp.com",
+        "discordapp.net",
+        "instagram.com",
+        "cdninstagram.com",
+        "x.com",
+        "twitter.com",
+        "twimg.com",
+        "chatgpt.com",
+        "openai.com",
+        "claude.ai",
+        "gemini.google.com",
+        "medium.com",
+        "rutracker.org",
+    ]
+    .iter()
+    .map(|s| s.to_string())
+    .collect()
 }
 
 pub fn default_dock_apps() -> Vec<DockApp> {
@@ -223,8 +264,11 @@ pub struct AppConfig {
     pub socks5_proxy: String,
     pub http_proxy: String,
     pub proxy_bypass: String,
+    pub proxy_domains: Vec<String>,
     pub home_url: String,
     pub last_url: Option<String>,
+    pub restore_tabs: Vec<String>,
+    pub restore_active_tab: usize,
     pub search_engine: String,
     pub theme: String,
     pub low_memory_mode: bool,
@@ -234,6 +278,7 @@ pub struct AppConfig {
     pub modules: HashMap<String, bool>,
     pub dock_apps: Vec<DockApp>,
     pub quick_links: Vec<QuickLink>,
+    pub history: Vec<HistoryEntry>,
 }
 
 impl Default for AppConfig {
@@ -244,13 +289,16 @@ impl Default for AppConfig {
         modules.insert("theme".to_string(), true);
 
         Self {
-            proxy_mode: ProxyMode::Socks5,
+            proxy_mode: ProxyMode::Smart,
             socks5_proxy: "127.0.0.1:10808".to_string(),
             http_proxy: "127.0.0.1:10809".to_string(),
             proxy_bypass: "localhost;127.0.0.1;lemon.localhost;*.localhost".to_string(),
+            proxy_domains: default_proxy_domains(),
             home_url: LEMON_HOME_URL.to_string(),
             last_url: None,
-            search_engine: "https://duckduckgo.com/?q={query}".to_string(),
+            restore_tabs: vec![],
+            restore_active_tab: 0,
+            search_engine: "https://www.google.com/search?q={query}".to_string(),
             theme: "lemon-dark".to_string(),
             low_memory_mode: false,
             dock_pinned: true,
@@ -259,8 +307,30 @@ impl Default for AppConfig {
             modules,
             dock_apps: default_dock_apps(),
             quick_links: vec![],
+            history: vec![],
         }
     }
+}
+
+/// Extracts hostname from a URL string (e.g. `https://www.youtube.com/watch?v=1` -> `www.youtube.com`).
+pub fn extract_host(url: &str) -> Option<String> {
+    let rest = url
+        .strip_prefix("https://")
+        .or_else(|| url.strip_prefix("http://"))?;
+    let authority = rest.split('/').next()?;
+    let host_port = authority.rsplit('@').next()?;
+    let host = host_port.split(':').next()?.trim().to_ascii_lowercase();
+    if host.is_empty() {
+        None
+    } else {
+        Some(host)
+    }
+}
+
+/// Converts a host into a clean matching rule domain (`www.youtube.com` -> `youtube.com`).
+pub fn normalize_domain_rule(host: &str) -> String {
+    let h = host.trim().trim_start_matches('.').to_ascii_lowercase();
+    h.strip_prefix("www.").unwrap_or(&h).to_string()
 }
 
 impl AppConfig {
@@ -283,9 +353,11 @@ impl AppConfig {
         let path = Self::config_path();
         if let Ok(raw) = fs::read_to_string(&path) {
             if let Ok(mut cfg) = serde_json::from_str::<AppConfig>(&raw) {
-                // Migrate older configs smoothly
                 if cfg.dock_apps.is_empty() {
                     cfg.dock_apps = default_dock_apps();
+                }
+                if cfg.proxy_domains.is_empty() {
+                    cfg.proxy_domains = default_proxy_domains();
                 }
                 if !cfg.proxy_bypass.contains("lemon.localhost") {
                     if !cfg.proxy_bypass.is_empty() {
@@ -318,7 +390,82 @@ impl AppConfig {
         self.modules.insert(id.to_string(), enabled);
     }
 
-    pub fn browser_args(&self) -> String {
+    pub fn matches_proxy_domain(&self, host: &str) -> bool {
+        let h = host.to_ascii_lowercase();
+        self.proxy_domains.iter().any(|d| {
+            let d = d.trim().trim_start_matches('.').to_ascii_lowercase();
+            !d.is_empty() && (h == d || h.ends_with(&format!(".{}", d)))
+        })
+    }
+
+    pub fn is_url_proxied(&self, url: &str) -> bool {
+        let Some(host) = extract_host(url) else {
+            return false;
+        };
+        if host == "localhost"
+            || host == "127.0.0.1"
+            || host == "lemon.localhost"
+            || host.ends_with(".localhost")
+        {
+            return false;
+        }
+        match self.proxy_mode {
+            ProxyMode::Smart => self.matches_proxy_domain(&host),
+            ProxyMode::Socks5 | ProxyMode::Http => true,
+            ProxyMode::Direct => false,
+        }
+    }
+
+    /// Toggles a host's rule in `proxy_domains`. Returns `(domain, now_proxied)`.
+    pub fn toggle_domain_proxy(&mut self, host: &str) -> (String, bool) {
+        let h = host.to_ascii_lowercase();
+        if self.matches_proxy_domain(&h) {
+            self.proxy_domains.retain(|d| {
+                let d = d.trim().trim_start_matches('.').to_ascii_lowercase();
+                !(h == d || h.ends_with(&format!(".{}", d)))
+            });
+            (normalize_domain_rule(&h), false)
+        } else {
+            let rule = normalize_domain_rule(&h);
+            if !rule.is_empty() {
+                self.proxy_domains.push(rule.clone());
+            }
+            (rule, true)
+        }
+    }
+
+    pub fn record_history(&mut self, url: &str, title: &str) {
+        if url.starts_with("http://lemon.localhost")
+            || url.starts_with("lemon://")
+            || url == "about:blank"
+            || (!url.starts_with("http://") && !url.starts_with("https://"))
+        {
+            return;
+        }
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        let clean_title = if title.trim().is_empty() {
+            extract_host(url).unwrap_or_else(|| url.to_string())
+        } else {
+            title.trim().to_string()
+        };
+        self.history.retain(|h| h.url != url);
+        self.history.insert(
+            0,
+            HistoryEntry {
+                url: url.to_string(),
+                title: clean_title,
+                visited_at: now,
+            },
+        );
+        if self.history.len() > 120 {
+            self.history.truncate(120);
+        }
+    }
+
+    pub fn browser_args(&self, pac_url: Option<&str>) -> String {
         let mut args = vec![
             "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,Translate,OptimizationHints,MediaRouter".to_string(),
             "--disable-background-networking".to_string(),
@@ -329,6 +476,11 @@ impl AppConfig {
         ];
 
         match self.proxy_mode {
+            ProxyMode::Smart => {
+                if let Some(pac) = pac_url {
+                    args.push(format!("--proxy-pac-url={}", pac));
+                }
+            }
             ProxyMode::Socks5 => {
                 args.push(format!("--proxy-server=socks5://{}", self.socks5_proxy));
                 if !self.proxy_bypass.is_empty() {
@@ -347,15 +499,6 @@ impl AppConfig {
         }
 
         args.join(" ")
-    }
-
-    pub fn startup_url(&self, cli_url: Option<String>) -> String {
-        if let Some(u) = cli_url {
-            if !u.trim().is_empty() {
-                return u;
-            }
-        }
-        LEMON_HOME_URL.to_string()
     }
 
     pub fn ensure_profile_dir() -> PathBuf {

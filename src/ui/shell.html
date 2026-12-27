@@ -43,12 +43,140 @@ html, body {
   border-bottom: 1px solid var(--border);
 }
 
+/* Row 1: Compact Tab Strip (32px) */
+.tab-strip {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 32px;
+  padding: 4px 8px 0;
+  background: color-mix(in srgb, var(--bg) 88%, #000);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.tabs-scroll {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.tabs-scroll::-webkit-scrollbar { display: none; }
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 27px;
+  min-width: 90px;
+  max-width: 210px;
+  padding: 0 8px;
+  border-radius: 7px 7px 0 0;
+  border: 1px solid transparent;
+  border-bottom: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11.5px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.1s ease, color 0.1s ease;
+}
+
+.tab:hover {
+  background: color-mix(in srgb, var(--surface) 65%, transparent);
+  color: var(--text);
+}
+
+.tab.active {
+  background: var(--bg);
+  color: var(--text);
+  border-color: var(--border);
+  font-weight: 550;
+}
+
+.tab.station-tab {
+  min-width: auto;
+  max-width: 115px;
+  padding: 0 10px;
+}
+
+.tab-title {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tab-proxy {
+  font-size: 10px;
+  color: var(--ok);
+  flex-shrink: 0;
+}
+
+.tab-close {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.tab-close:hover {
+  background: rgba(251, 113, 133, 0.18);
+  color: #fb7185;
+}
+
+.new-tab-btn {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 2px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 15px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.new-tab-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--border);
+  color: var(--accent);
+}
+
+.tab-strip-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+  flex-shrink: 0;
+}
+
+/* Row 2: Main Navigation & Omnibox Bar (44px) */
 .bar {
   position: relative;
   display: flex;
   align-items: center;
   gap: 5px;
-  height: 46px;
+  height: 44px;
   flex-shrink: 0;
   padding: 0 8px;
 }
@@ -68,54 +196,20 @@ html, body {
 .loading-line.active { width: 78%; opacity: 1; }
 .loading-line.done { width: 100%; opacity: 0; }
 
-/* Mode Switcher: Workstation <-> Browser */
-.mode-switch {
-  display: inline-flex;
-  align-items: center;
-  height: 30px;
-  padding: 2px;
-  border-radius: 8px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  flex-shrink: 0;
-}
-
-.mode-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 24px;
-  padding: 0 8px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--muted);
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.12s ease;
-}
-
-.mode-btn:hover { color: var(--text); }
-
-.mode-btn.active {
-  background: color-mix(in srgb, var(--accent) 18%, var(--bg));
-  color: var(--accent);
-}
-
 .brand-mini {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   border-radius: 3px;
   display: inline-block;
   vertical-align: middle;
+  flex-shrink: 0;
 }
 
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 30px;
+  height: 28px;
   min-width: 28px;
   padding: 0 6px;
   border: 1px solid transparent;
@@ -143,21 +237,55 @@ html, body {
 
 .omnibox-wrap {
   flex: 1;
-  min-width: 150px;
+  min-width: 160px;
   display: flex;
   align-items: center;
   height: 30px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 0 6px 0 10px;
-  gap: 5px;
+  padding: 0 5px 0 4px;
+  gap: 6px;
   transition: border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .omnibox-wrap:focus-within {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+/* Per-site Proxy / Direct toggle pill inside Omnibox */
+.site-route-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 75%, var(--surface));
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.site-route-btn:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.site-route-btn.proxied {
+  border-color: color-mix(in srgb, var(--ok) 50%, transparent);
+  background: color-mix(in srgb, var(--ok) 13%, var(--bg));
+  color: var(--ok);
+}
+
+.site-route-btn.station {
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  color: var(--accent);
 }
 
 .omnibox {
@@ -188,14 +316,8 @@ html, body {
   justify-content: center;
 }
 
-.star-btn:hover {
-  color: var(--accent);
-  background: var(--surface-hover);
-}
-
-.star-btn.pinned {
-  color: var(--accent);
-}
+.star-btn:hover { color: var(--accent); background: var(--surface-hover); }
+.star-btn.pinned { color: var(--accent); }
 
 .pill-group {
   display: flex;
@@ -208,23 +330,20 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 28px;
+  height: 27px;
   padding: 0 8px;
   border-radius: 7px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.12s ease;
 }
 
-.pill:hover {
-  background: var(--surface-hover);
-  color: var(--text);
-}
+.pill:hover { background: var(--surface-hover); color: var(--text); }
 
 .pill.on {
   border-color: color-mix(in srgb, var(--accent) 65%, var(--border));
@@ -245,27 +364,22 @@ html, body {
 .proxy-wrap {
   display: inline-flex;
   align-items: center;
-  height: 28px;
-  border-radius: 7px;
+  height: 24px;
+  border-radius: 6px;
   border: 1px solid var(--border);
   background: var(--surface);
   overflow: hidden;
   flex-shrink: 0;
 }
 
-.proxy-wrap.online {
-  border-color: color-mix(in srgb, var(--ok) 50%, var(--border));
-}
-
-.proxy-wrap.offline {
-  border-color: color-mix(in srgb, var(--warn) 50%, var(--border));
-}
+.proxy-wrap.online { border-color: color-mix(in srgb, var(--ok) 50%, var(--border)); }
+.proxy-wrap.offline { border-color: color-mix(in srgb, var(--warn) 50%, var(--border)); }
 
 .proxy-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  margin-left: 8px;
+  margin-left: 7px;
   background: var(--muted);
   flex-shrink: 0;
 }
@@ -275,12 +389,12 @@ html, body {
 .proxy-wrap.direct .proxy-dot { background: #fb7185; }
 
 .proxy-select {
-  height: 26px;
-  padding: 0 6px;
+  height: 22px;
+  padding: 0 5px;
   border: none;
   background: transparent;
   color: var(--ok);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
@@ -296,57 +410,50 @@ html, body {
 }
 
 .proxy-cfg-btn {
-  height: 26px;
-  width: 24px;
+  height: 22px;
+  width: 22px;
   border: none;
   border-left: 1px solid var(--border);
   background: transparent;
   color: var(--muted);
   cursor: pointer;
-  font-size: 12px;
+  font-size: 11.5px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
-.proxy-cfg-btn:hover {
-  background: var(--surface-hover);
-  color: var(--accent);
-}
+.proxy-cfg-btn:hover { background: var(--surface-hover); color: var(--accent); }
 
 .ram-badge {
   display: inline-flex;
   align-items: center;
-  height: 28px;
-  padding: 0 8px;
-  border-radius: 7px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 6px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 10.5px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.ram-badge strong {
-  color: var(--text);
-  font-weight: 600;
-  margin-right: 3px;
-}
+.ram-badge strong { color: var(--text); font-weight: 600; margin-right: 3px; }
 
 .sep {
   width: 1px;
-  height: 18px;
+  height: 16px;
   background: var(--border);
   flex-shrink: 0;
 }
 
-/* Row 2: Compact Lemon Quick Dock Strip */
+/* Row 3: Compact Lemon Quick Dock Strip (38px) */
 .dock-strip {
   display: none;
   align-items: center;
   gap: 6px;
-  height: 40px;
+  height: 38px;
   padding: 0 10px;
   background: color-mix(in srgb, var(--surface) 88%, #0a0c10);
   border-top: 1px solid var(--border);
@@ -362,7 +469,7 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--muted);
   padding-right: 4px;
   flex-shrink: 0;
@@ -370,22 +477,21 @@ html, body {
 }
 
 .dock-item {
-  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 9px;
-  border-radius: 8px;
+  gap: 5px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 7px;
   background: color-mix(in srgb, var(--bg) 55%, var(--surface));
   border: 1px solid var(--border);
   color: var(--text);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: background 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+  transition: background 0.12s ease, border-color 0.12s ease;
 }
 
 .dock-item:hover {
@@ -393,9 +499,6 @@ html, body {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
 }
 
-.dock-item:active { transform: scale(0.97); }
-
-/* Proxy frame highlight on YouTube / proxied buttons in Quick Dock */
 .dock-item.proxied {
   border-color: color-mix(in srgb, var(--ok) 58%, var(--border));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 18%, transparent);
@@ -408,7 +511,7 @@ html, body {
 }
 
 .dock-item .mini-badge {
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 700;
   padding: 1px 4px;
   border-radius: 4px;
@@ -421,19 +524,13 @@ html, body {
   color: var(--warn);
 }
 
-.dock-item.unconfigured {
-  opacity: 0.65;
-  border-style: dashed;
-}
-
-.dock-item.quick-link {
-  border-color: color-mix(in srgb, var(--accent) 32%, var(--border));
-}
+.dock-item.unconfigured { opacity: 0.65; border-style: dashed; }
+.dock-item.quick-link { border-color: color-mix(in srgb, var(--accent) 32%, var(--border)); }
 
 .dock-add {
-  height: 26px;
+  height: 24px;
   padding: 0 8px;
-  border-radius: 7px;
+  border-radius: 6px;
   border: 1px dashed var(--border);
   background: transparent;
   color: var(--muted);
@@ -442,35 +539,54 @@ html, body {
   flex-shrink: 0;
 }
 
-.dock-add:hover {
-  color: var(--accent);
-  border-color: var(--accent);
-}
+.dock-add:hover { color: var(--accent); border-color: var(--accent); }
 </style>
 </head>
 <body>
 <div class="shell">
-  <!-- Row 1: Browser + Workstation Toolbar -->
-  <div class="bar">
-    <div class="mode-switch" title="Переключение: Стартовая станция ↔ Браузер">
-      <button class="mode-btn active" id="mode-workstation"><img class="brand-mini" src="http://lemon.localhost/icon.png" alt="" /> Станция</button>
-      <button class="mode-btn" id="mode-browser">🌐 Браузер</button>
-    </div>
+  <!-- Row 1: Tab Strip -->
+  <div class="tab-strip">
+    <div class="tabs-scroll" id="tabs-scroll"></div>
+    <button class="new-tab-btn" id="btn-new-tab" title="Новая вкладка (Ctrl+T)">+</button>
 
+    <div class="tab-strip-right">
+      <div class="proxy-wrap" id="proxy-wrap">
+        <span class="proxy-dot"></span>
+        <select id="proxy-select" class="proxy-select" title="Режим маршрутизации прокси">
+          <option value="smart">Умный PAC</option>
+          <option value="socks5">SOCKS5 :10808</option>
+          <option value="http">HTTP :10809</option>
+          <option value="direct">Direct</option>
+        </select>
+        <button class="proxy-cfg-btn" id="btn-proxy-cfg" title="Настройки прокси, доменов и поиска">⚙</button>
+      </div>
+      <div class="ram-badge" id="ram-badge" title="Память процесса Lemon Browser + WebView2">
+        <strong>--</strong>MB
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2: Navigation & Smart Omnibox -->
+  <div class="bar">
     <button class="btn" id="btn-back" title="Назад">&#8592;</button>
     <button class="btn" id="btn-fwd" title="Вперёд">&#8594;</button>
-    <button class="btn" id="btn-reload" title="Обновить">&#8635;</button>
+    <button class="btn" id="btn-reload" title="Обновить (F5)">&#8635;</button>
 
     <div class="omnibox-wrap">
+      <button class="site-route-btn station" id="btn-site-route" title="Нажмите, чтобы переключить прокси для текущего домена">
+        🍋 Станция
+      </button>
       <input
         id="omnibox"
         class="omnibox"
         type="text"
+        list="omnibox-suggestions"
         spellcheck="false"
         autocomplete="off"
-        placeholder="URL или поиск (yt ..., g ..., ddg ...) — Ctrl+L"
+        placeholder="Введите любой сайт или запрос (yt ..., g ..., ya ..., ddg ...) — Ctrl+L"
       />
-      <button class="star-btn" id="btn-pin-page" title="Закрепить текущую страницу в Быстрых ссылках">★</button>
+      <datalist id="omnibox-suggestions"></datalist>
+      <button class="star-btn" id="btn-pin-page" title="Закрепить страницу в Быстрых ссылках">★</button>
     </div>
 
     <div class="pill-group" id="module-pills"></div>
@@ -479,27 +595,13 @@ html, body {
       <span class="dot"></span>Low RAM
     </button>
 
-    <div class="proxy-wrap" id="proxy-wrap">
-      <span class="proxy-dot" id="proxy-dot"></span>
-      <select id="proxy-select" class="proxy-select" title="Быстрое переключение режима прокси">
-        <option value="socks5">SOCKS5 :10808</option>
-        <option value="http">HTTP :10809</option>
-        <option value="direct">Direct</option>
-      </select>
-      <button class="proxy-cfg-btn" id="btn-proxy-cfg" title="Открыть настройку прокси">⚙</button>
-    </div>
-
     <button class="btn" id="btn-dock-pin" title="Закрепить/скрыть быструю панель Lemon Dock">📌</button>
     <button class="btn" id="btn-theme" title="Сменить тему">&#9680;</button>
-
-    <div class="ram-badge" id="ram-badge" title="Память процесса Lemon Browser + WebView2">
-      <strong>--</strong>MB
-    </div>
 
     <div class="loading-line" id="loading-line"></div>
   </div>
 
-  <!-- Row 2: Pinnable Quick Lemon Dock -->
+  <!-- Row 3: Pinnable Quick Lemon Dock -->
   <div class="dock-strip" id="dock-strip"></div>
 </div>
 
@@ -509,24 +611,30 @@ html, body {
     window.ipc.postMessage(JSON.stringify({ type, ...payload }));
   };
 
+  const tabsScroll = document.getElementById('tabs-scroll');
   const omnibox = document.getElementById('omnibox');
+  const suggestions = document.getElementById('omnibox-suggestions');
+  const siteRouteBtn = document.getElementById('btn-site-route');
   const proxyWrap = document.getElementById('proxy-wrap');
   const proxySelect = document.getElementById('proxy-select');
   const modulePills = document.getElementById('module-pills');
   const lowRamBtn = document.getElementById('btn-low-ram');
   const ramBadge = document.getElementById('ram-badge');
   const loadingLine = document.getElementById('loading-line');
-  const modeWorkstation = document.getElementById('mode-workstation');
-  const modeBrowser = document.getElementById('mode-browser');
   const dockPinBtn = document.getElementById('btn-dock-pin');
   const dockStrip = document.getElementById('dock-strip');
   const pinPageBtn = document.getElementById('btn-pin-page');
 
   let shellState = {
-    proxy_mode: 'socks5',
+    proxy_mode: 'smart',
     dock_pinned: true,
     dock_apps: [],
     quick_links: [],
+    history: [],
+    tabs: [],
+    active_tab_id: 0,
+    active_url: '',
+    active_proxied: false,
     proxy_health: { socks5_online: false, http_online: false },
   };
 
@@ -540,20 +648,103 @@ html, body {
     return !url || url.startsWith('http://lemon.localhost/') || url.startsWith('lemon://');
   }
 
-  function updateModeButtons(url) {
+  function updateSiteRouteButton() {
+    const url = shellState.active_url || '';
     const onStation = isWorkstationUrl(url);
-    modeWorkstation.classList.toggle('active', onStation);
-    modeBrowser.classList.toggle('active', !onStation);
     pinPageBtn.style.display = onStation ? 'none' : 'inline-flex';
+    siteRouteBtn.classList.remove('proxied', 'station');
+    if (onStation) {
+      siteRouteBtn.classList.add('station');
+      siteRouteBtn.textContent = '🍋 Станция';
+      siteRouteBtn.title = 'Стартовая рабочая станция (локально)';
+    } else if (shellState.active_proxied) {
+      siteRouteBtn.classList.add('proxied');
+      siteRouteBtn.textContent = '🛡 PROXY';
+      siteRouteBtn.title = shellState.proxy_mode === 'smart'
+        ? 'Этот сайт идёт через xray. Нажмите, чтобы переключить на DIRECT'
+        : 'Этот сайт идёт через xray (режим ' + shellState.proxy_mode.toUpperCase() + ')';
+    } else {
+      siteRouteBtn.textContent = '🌐 DIRECT';
+      siteRouteBtn.title = shellState.proxy_mode === 'smart'
+        ? 'Этот сайт идёт напрямую. Нажмите, чтобы пустить домен через xray'
+        : 'Прямое подключение (нажмите, чтобы открыть настройки прокси)';
+    }
   }
 
   function updateProxyAppearance() {
-    const mode = shellState.proxy_mode || 'socks5';
+    const mode = shellState.proxy_mode || 'smart';
     const h = shellState.proxy_health || {};
-    const online = mode === 'socks5' ? h.socks5_online : mode === 'http' ? h.http_online : false;
+    const online = mode === 'http' ? h.http_online : (h.socks5_online || h.http_online);
     proxyWrap.classList.toggle('direct', mode === 'direct');
     proxyWrap.classList.toggle('online', mode !== 'direct' && online);
     proxyWrap.classList.toggle('offline', mode !== 'direct' && !online);
+  }
+
+  function renderTabs() {
+    tabsScroll.innerHTML = '';
+    const tabs = shellState.tabs || [];
+    for (const t of tabs) {
+      const el = document.createElement('div');
+      const isHome = isWorkstationUrl(t.url);
+      el.className = 'tab' + (t.id === shellState.active_tab_id ? ' active' : '') + (isHome ? ' station-tab' : '');
+      el.title = t.title ? (t.title + ' — ' + displayUrl(t.url)) : displayUrl(t.url);
+
+      let prefix = '';
+      if (isHome) {
+        prefix = '<img class="brand-mini" src="http://lemon.localhost/icon.png" alt="" />';
+      } else if (t.proxied) {
+        prefix = '<span class="tab-proxy" title="Через прокси">🛡</span>';
+      } else {
+        prefix = '<span style="font-size:10px;opacity:0.7">🌐</span>';
+      }
+
+      const label = isHome ? 'Станция' : (t.title || displayUrl(t.url) || 'Новая вкладка');
+      const closeBtn = tabs.length > 1
+        ? '<button class="tab-close" data-close-tab="' + t.id + '" title="Закрыть (Ctrl+W)">×</button>'
+        : '';
+
+      el.innerHTML = prefix + '<span class="tab-title">' + label + '</span>' + closeBtn;
+
+      el.addEventListener('mousedown', (e) => {
+        if (e.button === 1 && tabs.length > 1) {
+          e.preventDefault();
+          send('tab:close', { id: t.id });
+        }
+      });
+
+      el.addEventListener('click', (e) => {
+        if (e.target.dataset.closeTab) {
+          e.stopPropagation();
+          send('tab:close', { id: t.id });
+          return;
+        }
+        send('tab:activate', { id: t.id });
+      });
+
+      tabsScroll.appendChild(el);
+    }
+  }
+
+  function renderSuggestions() {
+    suggestions.innerHTML = '';
+    const seen = new Set();
+    const addOpt = (url, label) => {
+      if (!url || seen.has(url)) return;
+      seen.add(url);
+      const opt = document.createElement('option');
+      opt.value = url;
+      opt.label = label;
+      suggestions.appendChild(opt);
+    };
+    for (const a of (shellState.dock_apps || [])) {
+      if (a.url) addOpt(a.url, a.icon + ' ' + a.name);
+    }
+    for (const l of (shellState.quick_links || [])) {
+      addOpt(l.url, (l.icon || '🔗') + ' ' + l.title);
+    }
+    for (const h of (shellState.history || []).slice(0, 25)) {
+      addOpt(h.url, h.title);
+    }
   }
 
   function renderDockStrip() {
@@ -561,9 +752,9 @@ html, body {
     dockStrip.classList.toggle('visible', !!shellState.dock_pinned);
     if (!shellState.dock_pinned) return;
 
-    const mode = shellState.proxy_mode || 'socks5';
+    const mode = shellState.proxy_mode || 'smart';
     const h = shellState.proxy_health || {};
-    const proxyOnline = mode === 'socks5' ? h.socks5_online : mode === 'http' ? h.http_online : false;
+    const proxyOnline = mode === 'http' ? h.http_online : (h.socks5_online || h.http_online);
 
     dockStrip.innerHTML = '';
 
@@ -586,16 +777,16 @@ html, body {
         + (app.use_proxy && (mode === 'direct' || !proxyOnline) ? ' proxy-off' : '')
         + (!app.url ? ' unconfigured' : '');
       btn.title = app.url
-        ? (app.use_proxy ? '[PROXY] ' : '') + app.name + ' → ' + app.url
-        : app.name + ' (URL не задан — открыть настройку на станции)';
+        ? (app.use_proxy ? '[PROXY] ' : '') + app.name + ' → ' + app.url + ' (Ctrl+клик — новая вкладка)'
+        : app.name + ' (URL не задан — открыть станцию)';
 
       let badgeHtml = '';
       if (app.use_proxy) {
-        const tag = mode === 'direct' ? 'DIRECT' : (mode === 'socks5' ? 'PROXY' : 'HTTP');
+        const tag = mode === 'direct' ? 'DIRECT' : 'PROXY';
         badgeHtml = '<span class="mini-badge">' + tag + '</span>';
       }
       btn.innerHTML = '<span>' + app.icon + '</span><span>' + app.name + '</span>' + badgeHtml;
-      btn.onclick = () => send('dock:open_app', { id: app.id, url: app.url || '' });
+      btn.onclick = (e) => send('dock:open_app', { id: app.id, url: app.url || '', new_tab: e.ctrlKey });
       dockStrip.appendChild(btn);
     }
 
@@ -610,7 +801,7 @@ html, body {
         lbtn.className = 'dock-item quick-link';
         lbtn.title = link.url;
         lbtn.innerHTML = '<span>' + (link.icon || '🔗') + '</span><span>' + link.title + '</span>';
-        lbtn.onclick = () => send('nav:go', { input: link.url });
+        lbtn.onclick = (e) => send(e.ctrlKey ? 'tab:new' : 'nav:go', { input: link.url, url: link.url });
         dockStrip.appendChild(lbtn);
       }
     }
@@ -618,13 +809,11 @@ html, body {
     const manageBtn = document.createElement('button');
     manageBtn.className = 'dock-add';
     manageBtn.textContent = '+ Кнопки';
-    manageBtn.title = 'Настроить кнопки Lemon Dock на стартовом столе';
     manageBtn.onclick = () => send('mode:workstation');
     dockStrip.appendChild(manageBtn);
   }
 
-  modeWorkstation.addEventListener('click', () => send('mode:workstation'));
-  modeBrowser.addEventListener('click', () => send('mode:browser'));
+  document.getElementById('btn-new-tab').addEventListener('click', () => send('tab:new', {}));
   document.getElementById('btn-back').addEventListener('click', () => send('nav:back'));
   document.getElementById('btn-fwd').addEventListener('click', () => send('nav:forward'));
   document.getElementById('btn-reload').addEventListener('click', () => send('nav:reload'));
@@ -632,6 +821,16 @@ html, body {
   document.getElementById('btn-theme').addEventListener('click', () =>
     send('module:cmd', { cmd: 'theme:cycle', payload: {} })
   );
+
+  siteRouteBtn.addEventListener('click', () => {
+    if (isWorkstationUrl(shellState.active_url)) {
+      send('proxy:open_settings');
+    } else if (shellState.proxy_mode === 'smart') {
+      send('proxy:toggle_current_site');
+    } else {
+      send('proxy:open_settings');
+    }
+  });
 
   dockPinBtn.addEventListener('click', () => {
     send('dock:toggle_pin', { pinned: !shellState.dock_pinned });
@@ -672,45 +871,66 @@ html, body {
   });
 
   window.addEventListener('keydown', (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'l') {
+    const mod = e.ctrlKey || e.metaKey;
+    const key = e.key.toLowerCase();
+    if (mod && key === 'l') {
       e.preventDefault();
       omnibox.focus();
       omnibox.select();
+    } else if (mod && key === 't') {
+      e.preventDefault();
+      send('tab:new', {});
+    } else if (mod && key === 'w') {
+      e.preventDefault();
+      send('tab:close_active');
+    } else if (mod && e.key === 'Tab') {
+      e.preventDefault();
+      send('tab:cycle', { reverse: e.shiftKey });
     }
   });
 
-  // Rust -> Shell API
   window.__shell = {
     init(state) {
       shellState = Object.assign({}, shellState, state);
-      if (state.url && document.activeElement !== omnibox) {
-        omnibox.value = displayUrl(state.url);
+      if (state.active_url && document.activeElement !== omnibox) {
+        omnibox.value = displayUrl(state.active_url);
       }
-      updateModeButtons(state.url);
       if (state.proxy_mode) {
         proxySelect.value = state.proxy_mode;
       }
       if (state.socks5_proxy) {
-        proxySelect.options[0].textContent = 'SOCKS5 :' + (state.socks5_proxy.split(':').pop() || '10808');
+        proxySelect.options[1].textContent = 'SOCKS5 :' + (state.socks5_proxy.split(':').pop() || '10808');
       }
       if (state.http_proxy) {
-        proxySelect.options[1].textContent = 'HTTP :' + (state.http_proxy.split(':').pop() || '10809');
+        proxySelect.options[2].textContent = 'HTTP :' + (state.http_proxy.split(':').pop() || '10809');
       }
       lowRamBtn.classList.toggle('on', !!state.low_memory_mode);
-      if (state.theme_css) {
-        this.applyTheme(state.theme_css);
-      }
-      if (Array.isArray(state.modules)) {
-        this.renderModules(state.modules);
-      }
+      if (state.theme_css) this.applyTheme(state.theme_css);
+      if (Array.isArray(state.modules)) this.renderModules(state.modules);
       updateProxyAppearance();
+      updateSiteRouteButton();
+      renderTabs();
       renderDockStrip();
+      renderSuggestions();
+    },
+
+    updateTabs(data) {
+      shellState.tabs = data.tabs || [];
+      shellState.active_tab_id = data.active_tab_id;
+      shellState.active_url = data.active_url || '';
+      shellState.active_proxied = !!data.active_proxied;
+      if (document.activeElement !== omnibox) {
+        omnibox.value = displayUrl(shellState.active_url);
+      }
+      updateSiteRouteButton();
+      renderTabs();
     },
 
     updateDock(data) {
       shellState = Object.assign({}, shellState, data);
       updateProxyAppearance();
       renderDockStrip();
+      renderSuggestions();
     },
 
     setProxyHealth(health) {
@@ -735,13 +955,6 @@ html, body {
         });
         modulePills.appendChild(btn);
       }
-    },
-
-    setUrl(url) {
-      if (document.activeElement !== omnibox) {
-        omnibox.value = displayUrl(url);
-      }
-      updateModeButtons(url);
     },
 
     focusOmnibox() {
