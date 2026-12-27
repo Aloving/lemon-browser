@@ -22,7 +22,7 @@ use tao::{
     dpi::{LogicalSize, PhysicalSize},
     event::{Event, WindowEvent},
     event_loop::{ControlFlow, EventLoopBuilder},
-    window::WindowBuilder,
+    window::{Icon, WindowBuilder},
 };
 use wry::{
     MemoryUsageLevel, NewWindowResponse, PageLoadEvent, Rect, WebContext, WebViewBuilder,
@@ -35,6 +35,8 @@ use wry::{ScrollBarStyle, WebViewBuilderExtWindows, WebViewExtWindows};
 
 const SHELL_HTML: &str = include_str!("ui/shell.html");
 const HOME_HTML: &str = include_str!("ui/home.html");
+const ICON_64_PNG: &[u8] = include_bytes!("../assets/icon-64.png");
+const ICON_48_RGBA: &[u8] = include_bytes!("../assets/icon-48.rgba");
 const TOOLBAR_BASE_HEIGHT: f64 = 46.0;
 const DOCK_STRIP_HEIGHT: f64 = 40.0;
 
@@ -236,8 +238,11 @@ fn main() -> wry::Result<()> {
     let event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
     let proxy = event_loop.create_proxy();
 
+    let window_icon = Icon::from_rgba(ICON_48_RGBA.to_vec(), 48, 48).ok();
+
     let window = WindowBuilder::new()
         .with_title("Lemon Browser — Workstation")
+        .with_window_icon(window_icon)
         .with_inner_size(LogicalSize::new(cfg.window_width, cfg.window_height))
         .build(&event_loop)
         .expect("Failed to create main window");
@@ -252,11 +257,19 @@ fn main() -> wry::Result<()> {
     let browser_args = cfg.browser_args();
 
     let mut content_builder = WebViewBuilder::new_with_web_context(&mut web_context)
-        .with_custom_protocol("lemon".into(), |_webview_id, _request| {
-            Response::builder()
-                .header("Content-Type", "text/html; charset=utf-8")
-                .body(Cow::Borrowed(HOME_HTML.as_bytes()))
-                .unwrap()
+        .with_custom_protocol("lemon".into(), |_webview_id, request| {
+            let path = request.uri().path();
+            if path == "/icon.png" {
+                Response::builder()
+                    .header("Content-Type", "image/png")
+                    .body(Cow::Borrowed(ICON_64_PNG))
+                    .unwrap()
+            } else {
+                Response::builder()
+                    .header("Content-Type", "text/html; charset=utf-8")
+                    .body(Cow::Borrowed(HOME_HTML.as_bytes()))
+                    .unwrap()
+            }
         })
         .with_url(&start_url)
         .with_bounds(content_rect)
@@ -303,6 +316,12 @@ fn main() -> wry::Result<()> {
     // 2. Build Shell Toolbar + Quick Dock WebView sharing the SAME WebView2 environment.
     let p_shell = proxy.clone();
     let mut shell_builder = WebViewBuilder::new()
+        .with_custom_protocol("lemon".into(), |_webview_id, _request| {
+            Response::builder()
+                .header("Content-Type", "image/png")
+                .body(Cow::Borrowed(ICON_64_PNG))
+                .unwrap()
+        })
         .with_html(SHELL_HTML)
         .with_bounds(toolbar_rect)
         .with_ipc_handler(move |req| {

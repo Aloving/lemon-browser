@@ -103,6 +103,14 @@ html, body {
   color: var(--accent);
 }
 
+.brand-mini {
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  display: inline-block;
+  vertical-align: middle;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -445,7 +453,7 @@ html, body {
   <!-- Row 1: Browser + Workstation Toolbar -->
   <div class="bar">
     <div class="mode-switch" title="Переключение: Стартовая станция ↔ Браузер">
-      <button class="mode-btn active" id="mode-workstation">🍋 Станция</button>
+      <button class="mode-btn active" id="mode-workstation"><img class="brand-mini" src="http://lemon.localhost/icon.png" alt="" /> Станция</button>
       <button class="mode-btn" id="mode-browser">🌐 Браузер</button>
     </div>
 
@@ -562,7 +570,7 @@ html, body {
     const brand = document.createElement('span');
     brand.className = 'dock-brand';
     brand.title = 'Открыть стартовый стол Lemon Workstation';
-    brand.textContent = '⋮⋮ 🍋';
+    brand.innerHTML = '⋮⋮ <img class="brand-mini" src="http://lemon.localhost/icon.png" alt="" />';
     brand.onclick = () => send('mode:workstation');
     dockStrip.appendChild(brand);
 
